@@ -1,0 +1,37 @@
+name: DevSecOps Pipeline
+
+on: [push]
+
+jobs:
+  build-and-security-check:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Step 1: Checkout code
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # Step 2: Set up Python (for later phases)
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      # Step 3: Run a simple test
+      - name: Check for secrets (basic)
+        run: |
+          echo "Scanning for high-entropy strings..."
+          # This is a placeholder. We'll use real tools in Phase 10.
+          grep -r "password" . || true
+          grep -r "AWS_SECRET" . || true
+      
+      # Step 4: Build Docker image
+      - name: Build Docker image
+        run: |
+          echo "FROM alpine:latest" > Dockerfile
+          echo "RUN echo 'Hello DevSecOps'" >> Dockerfile
+          docker build -t myapp:${{ github.sha }} .
+      
+      # Step 5: Verify image exists
+      - name: List images
+        run: docker images | grep myapp
